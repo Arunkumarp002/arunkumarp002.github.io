@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arun Kumar — Software Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0F1426;
+    --bg-soft:#141B33;
+    --surface:#1A2240;
+    --surface-2:#212B4F;
+    --border:#2B3760;
+    --border-soft:#212A4A;
+    --text:#ECEFF7;
+    --text-dim:#9CA6C7;
+    --text-faint:#6B759B;
+    --copper:#E2954D;
+    --copper-soft:#B97636;
+    --teal:#5FC9A8;
+    --teal-soft:#3E8E76;
+    --max:1560px;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    font-size:17.5px;
+    line-height:1.62;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    letter-spacing:-0.01em;
+    margin:0;
+  }
+  .mono{font-family:'IBM Plex Mono', monospace;}
+  a{color:inherit;text-decoration:none;}
+  img{max-width:100%;display:block;}
+  button{font:inherit;}
+  ::selection{background:var(--copper-soft);color:var(--bg);}
+  :focus-visible{outline:2px solid var(--copper);outline-offset:3px;border-radius:2px;}
+  svg{display:block;}
+
+  .container{
+    max-width:var(--max);
+    margin:0 auto;
+    padding:0 clamp(24px,4vw,64px);
+    width:100%;
+  }
+
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13.5px;
+    letter-spacing:0.06em;
+    color:var(--copper);
+    display:flex;align-items:center;gap:8px;
+    margin-bottom:20px;
+  }
+  .eyebrow::before{content:'';width:14px;height:1px;background:var(--copper);display:inline-block;}
+
+  /* ---------------- LOADER ---------------- */
+  #loader{
+    position:fixed;inset:0;z-index:300;
+    background:var(--bg);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;
+    transition:opacity .5s ease, visibility .5s ease;
+  }
+  .loader-mark{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:26px;font-weight:700;letter-spacing:0.16em;color:var(--text);
+  }
+  .loader-mark span{color:var(--copper);}
+  .loader-track{
+    width:220px;height:2px;background:var(--border-soft);position:relative;overflow:hidden;border-radius:2px;
+  }
+  .loader-bar{
+    position:absolute;top:0;left:-40%;width:40%;height:100%;
+    background:linear-gradient(90deg, transparent, var(--copper), var(--teal), transparent);
+    animation:loaderslide 1.1s ease-in-out infinite;
+  }
+  @keyframes loaderslide{0%{left:-40%;}100%{left:100%;}}
+  .loader-sub{font-family:'IBM Plex Mono', monospace;font-size:11.5px;color:var(--text-faint);letter-spacing:0.08em;}
+  body.loaded #loader{opacity:0;visibility:hidden;pointer-events:none;}
+  @media (prefers-reduced-motion: reduce){.loader-bar{animation:none;left:30%;}}
+
+  /* ---------------- NAV ---------------- */
+  header{
+    position:sticky;top:0;z-index:60;
+    background:rgba(15,20,38,0.88);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border-soft);
+  }
+  .nav{
+    display:flex;align-items:center;justify-content:space-between;gap:20px;
+    padding:16px clamp(24px,4vw,64px);
+    max-width:var(--max);margin:0 auto;
+  }
+  .brand{
+    background:none;border:none;color:inherit;cursor:pointer;
+    display:flex;flex-direction:column;align-items:flex-start;gap:2px;
+  }
+  .brand-name{font-size:18px;font-weight:600;font-family:'Space Grotesk',sans-serif;}
+  .brand-role{font-family:'IBM Plex Mono', monospace;font-size:11.5px;color:var(--text-faint);letter-spacing:0.06em;}
+
+  .nav-tabs{
+    position:relative;
+    display:flex;gap:2px;
+    background:var(--bg-soft);
+    border:1px solid var(--border-soft);
+    border-radius:999px;padding:5px;
+  }
+  .nav-indicator{
+    position:absolute;top:5px;left:5px;height:calc(100% - 10px);
+    background:var(--copper);border-radius:999px;
+    transition:left .35s cubic-bezier(.65,0,.35,1), width .35s cubic-bezier(.65,0,.35,1);
+    z-index:1;
+  }
+  .nav-tab{
+    position:relative;z-index:2;background:transparent;border:none;cursor:pointer;
+    color:var(--text-dim);font-family:'IBM Plex Mono', monospace;font-size:13.5px;
+    padding:10px 18px;border-radius:999px;
+    display:flex;align-items:center;gap:7px;
+    transition:color .25s ease;
+    white-space:nowrap;
+  }
+  .nav-tab svg{width:14px;height:14px;}
+  .nav-tab.active{color:#171008;}
+  .nav-tab:hover:not(.active){color:var(--text);}
+
+  .nav-right{display:flex;align-items:center;gap:12px;}
+  .profile-btn{
+    width:42px;height:42px;border-radius:50%;
+    background:linear-gradient(135deg,var(--copper),var(--teal));
+    border:1px solid var(--border);
+    color:var(--bg);font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+    transition:transform .2s ease;flex-shrink:0;
+  }
+  .profile-btn:hover{transform:translateY(-2px);}
+
+  .nav-toggle{
+    display:none;background:none;border:1px solid var(--border);color:var(--text);
+    width:40px;height:40px;border-radius:8px;cursor:pointer;
+    align-items:center;justify-content:center;flex-direction:column;gap:4px;
+  }
+  .nav-toggle span{display:block;width:16px;height:1.6px;background:var(--text);}
+
+  .nav-tabs-mobile{display:none;}
+
+  /* ---------------- PROFILE CARD ---------------- */
+  .profile-backdrop{
+    position:fixed;inset:0;background:rgba(8,11,22,0.6);backdrop-filter:blur(2px);
+    z-index:90;opacity:0;visibility:hidden;transition:opacity .25s ease, visibility .25s ease;
+  }
+  .profile-backdrop.open{opacity:1;visibility:visible;}
+  .profile-card{
+    position:fixed;top:80px;right:clamp(16px,4vw,64px);width:340px;max-width:88vw;
+    background:var(--bg-soft);border:1px solid var(--border-soft);border-radius:16px;
+    padding:28px;z-index:95;box-shadow:0 24px 70px rgba(0,0,0,0.5);
+    opacity:0;visibility:hidden;transform:translateY(-10px);
+    transition:opacity .25s ease, transform .25s ease, visibility .25s ease;
+  }
+  .profile-card.open{opacity:1;visibility:visible;transform:translateY(0);}
+  .profile-card-close{
+    position:absolute;top:18px;right:18px;background:none;border:none;
+    color:var(--text-faint);cursor:pointer;width:24px;height:24px;
+  }
+  .profile-avatar{
+    width:56px;height:56px;border-radius:50%;
+    background:linear-gradient(135deg,var(--copper),var(--teal));
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--bg);font-size:18px;
+    margin-bottom:18px;
+  }
+  .profile-name{font-size:19px;font-weight:600;}
+  .profile-role{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--text-faint);letter-spacing:0.06em;margin-top:3px;margin-bottom:22px;}
+  .profile-row{
+    display:flex;align-items:center;gap:12px;
+    font-family:'IBM Plex Mono', monospace;font-size:13.5px;color:var(--text-dim);
+    padding:11px 0;border-top:1px solid var(--border-soft);
+  }
+  .profile-row:first-of-type{border-top:none;}
+  .profile-row svg{width:16px;height:16px;color:var(--copper);flex-shrink:0;}
+  .profile-row a:hover{color:var(--text);}
+
+  /* ---------------- PANELS ---------------- */
+  main{min-height:64vh;}
+  .panel{display:none;}
+  .panel.active{display:block;animation:panelIn .45s ease;}
+  @keyframes panelIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+  @media (prefers-reduced-motion: reduce){.panel.active{animation:none;}}
+
+  .panel-head{
+    display:flex;justify-content:space-between;align-items:flex-end;gap:24px;
+    margin-bottom:48px;flex-wrap:wrap;
+  }
+  .panel-head h2{font-size:clamp(28px,3.4vw,38px);}
+
+  /* ---------------- HOME ---------------- */
+  .hero{padding:80px 0 96px;}
+  .hero-intro{
+    max-width:980px;
+    margin:0 auto;
+    text-align:center;
+  }
+  .hero-intro .eyebrow{justify-content:center;}
+  .hero h1{
+    font-size:clamp(40px,5.6vw,68px);
+    line-height:1.1;
+    max-width:1040px;
+    margin:0 auto;
+  }
+  .hero h1 .accent{color:var(--copper);}
+  .hero p.lede{
+    margin:26px auto 0;max-width:780px;font-size:19px;color:var(--text-dim);
+  }
+  .hero-cta{margin-top:38px;display:flex;gap:14px;flex-wrap:wrap;justify-content:center;}
+  .btn{
+    font-family:'IBM Plex Mono', monospace;font-size:14px;letter-spacing:0.02em;
+    padding:14px 24px;border-radius:8px;cursor:pointer;border:none;
+    transition:transform .15s ease, border-color .15s ease;
+    display:inline-flex;align-items:center;gap:8px;
+  }
+  .btn-primary{background:var(--copper);color:#171008;border:1px solid var(--copper);font-weight:500;}
+  .btn-primary:hover{transform:translateY(-2px);}
+  .btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border);}
+  .btn-ghost:hover{border-color:var(--text-dim);transform:translateY(-2px);}
+
+  .pipeline-wrap{margin-top:88px;}
+  .pipeline-caption{font-family:'IBM Plex Mono', monospace;font-size:13px;color:var(--text-faint);margin-bottom:26px;}
+  .pipeline{position:relative;display:flex;justify-content:space-between;gap:8px;}
+  .pipeline::before{content:'';position:absolute;top:17px;left:17px;right:17px;height:1px;background:var(--border);}
+  .pipeline .pulse{
+    position:absolute;top:17px;width:6px;height:6px;margin-top:-3px;border-radius:50%;
+    background:var(--copper);box-shadow:0 0 10px 1px rgba(226,149,77,0.7);
+    animation:travel 5s linear infinite;
+  }
+  @keyframes travel{0%{left:17px;opacity:0;}8%{opacity:1;}92%{opacity:1;}100%{left:calc(100% - 17px);opacity:0;}}
+  .pipe-node{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:13px;min-width:0;}
+  .pipe-dot{width:9px;height:9px;border-radius:50%;background:var(--bg);border:1.5px solid var(--copper);}
+  .pipe-node:nth-child(1) .pipe-dot, .pipe-node:nth-child(4) .pipe-dot{border-color:var(--teal);}
+  .pipe-label{font-family:'IBM Plex Mono', monospace;font-size:13.5px;letter-spacing:0.05em;color:var(--text);}
+  .pipe-desc{font-size:13.5px;color:var(--text-faint);line-height:1.5;}
+  @media (prefers-reduced-motion: reduce){.pulse{animation:none;left:50%;opacity:1;}}
+
+  /* ---------------- ABOUT ---------------- */
+  .about-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:64px;align-items:start;}
+  .about-grid p{color:var(--text-dim);font-size:16.5px;max-width:68ch;}
+  .deploy-log{background:var(--bg-soft);border:1px solid var(--border-soft);border-radius:12px;padding:24px 26px;}
+  .deploy-log-title{font-family:'IBM Plex Mono', monospace;font-size:11.5px;color:var(--text-faint);letter-spacing:0.06em;margin-bottom:16px;}
+  .deploy-row{display:flex;align-items:center;gap:10px;font-family:'IBM Plex Mono', monospace;font-size:14px;color:var(--text-dim);padding:8px 0;border-bottom:1px solid var(--border-soft);}
+  .deploy-row:last-child{border-bottom:none;}
+  .deploy-dot{width:6px;height:6px;border-radius:50%;background:var(--teal);box-shadow:0 0 6px rgba(95,201,168,0.8);flex-shrink:0;}
+  .deploy-row span.country{color:var(--text);}
+
+  /* ---------------- STACK ---------------- */
+  .stack-grid{display:grid;grid-template-columns:repeat(auto-fit, minmax(300px,1fr));gap:28px;}
+  .stack-card{background:var(--bg-soft);border:1px solid var(--border-soft);border-radius:14px;padding:30px;}
+  .stack-card h3{font-size:17px;margin-bottom:5px;}
+  .stack-card .stack-sub{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--text-faint);margin-bottom:22px;}
+  .chip-row{display:flex;flex-wrap:wrap;gap:10px;}
+  .chip{font-family:'IBM Plex Mono', monospace;font-size:13.5px;color:var(--text-dim);background:var(--surface);border:1px solid var(--border);padding:9px 15px;border-radius:7px;}
+
+  /* ---------------- WORK ---------------- */
+  .project-grid{display:grid;grid-template-columns:repeat(auto-fit, minmax(340px,1fr));gap:24px;}
+  .project-card{
+    background:var(--bg-soft);border:1px solid var(--border-soft);border-radius:14px;
+    padding:28px 28px 26px;position:relative;
+    transition:border-color .2s ease, transform .2s ease;
+  }
+  .project-card:hover{border-color:var(--copper-soft);transform:translateY(-3px);}
+  .project-status{display:flex;align-items:center;gap:8px;font-family:'IBM Plex Mono', monospace;font-size:11.5px;letter-spacing:0.05em;color:var(--teal);margin-bottom:18px;}
+  .project-client{font-family:'IBM Plex Mono', monospace;font-size:11.5px;color:var(--text-faint);}
+  .project-card h3{font-size:19.5px;margin-top:7px;margin-bottom:13px;}
+  .project-card p{font-size:15px;color:var(--text-dim);margin:0 0 18px;}
+  .tech-row{display:flex;flex-wrap:wrap;gap:8px;}
+  .tech-tag{font-family:'IBM Plex Mono', monospace;font-size:11.5px;color:var(--text-faint);border:1px solid var(--border);padding:6px 11px;border-radius:6px;}
+
+  /* ---------------- EXPERIENCE ---------------- */
+  .exp-card{display:flex;gap:36px;border:1px solid var(--border-soft);background:var(--bg-soft);border-radius:14px;padding:32px;flex-wrap:wrap;}
+  .exp-when{font-family:'IBM Plex Mono', monospace;font-size:13.5px;color:var(--copper);min-width:170px;}
+  .exp-body h3{font-size:19px;margin-bottom:3px;}
+  .exp-body .exp-co{font-family:'IBM Plex Mono', monospace;font-size:13px;color:var(--text-faint);margin-bottom:16px;}
+  .exp-body p{color:var(--text-dim);font-size:15.5px;max-width:68ch;margin:0;}
+
+  /* ---------------- CONTACT ---------------- */
+  .contact h2{font-size:clamp(30px,4.2vw,44px);max-width:760px;}
+  .contact p.lede{color:var(--text-dim);margin-top:20px;max-width:580px;font-size:16.5px;}
+  .contact-links{margin-top:40px;display:grid;grid-template-columns:repeat(auto-fit, minmax(260px,1fr));gap:16px;}
+  .contact-link{
+    display:flex;align-items:center;gap:12px;border:1px solid var(--border);border-radius:10px;
+    padding:16px 20px;font-family:'IBM Plex Mono', monospace;font-size:14px;
+    transition:border-color .2s ease, background .2s ease;
+  }
+  .contact-link svg{width:17px;height:17px;color:var(--copper);flex-shrink:0;}
+  .contact-link:hover{border-color:var(--copper-soft);background:var(--surface);}
+
+  footer{border-top:1px solid var(--border-soft);padding:30px 0;}
+  .footer-row{
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
+    font-family:'IBM Plex Mono', monospace;font-size:12.5px;color:var(--text-faint);
+    max-width:var(--max);margin:0 auto;padding:0 clamp(24px,4vw,64px);
+  }
+
+  /* ---------------- RESPONSIVE ---------------- */
+  @media (max-width:980px){
+    .about-grid{grid-template-columns:1fr;}
+    .pipeline{flex-direction:column;gap:24px;}
+    .pipeline::before{display:none;}
+    .pulse{display:none;}
+    .pipe-node{flex-direction:row;align-items:center;}
+  }
+  @media (max-width:860px){
+    .nav-tabs{display:none;}
+    .nav-toggle{display:flex;}
+    .nav-tabs-mobile{
+      display:none;flex-direction:column;gap:4px;
+      background:var(--bg-soft);border-top:1px solid var(--border-soft);
+      padding:14px clamp(24px,4vw,64px) 18px;
+    }
+    .nav-tabs-mobile.open{display:flex;}
+    .nav-tab-mobile{
+      display:flex;align-items:center;gap:10px;
+      background:none;border:none;color:var(--text-dim);text-align:left;
+      font-family:'IBM Plex Mono', monospace;font-size:14px;padding:12px 6px;
+      border-bottom:1px solid var(--border-soft);cursor:pointer;
+    }
+    .nav-tab-mobile:last-child{border-bottom:none;}
+    .nav-tab-mobile.active{color:var(--copper);}
+    .nav-tab-mobile svg{width:15px;height:15px;}
+    .exp-card{flex-direction:column;gap:12px;}
+  }
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="loader-mark">ARUN<span>KUMAR</span></div>
+  <div class="loader-track"><div class="loader-bar"></div></div>
+  <div class="loader-sub">// LOADING SYSTEMS</div>
+</div>
+
+<header>
+  <div class="nav">
+    <button class="brand" data-tab="home">
+      <span class="brand-name">Arun Kumar</span>
+      <span class="brand-role">SOFTWARE DEVELOPER</span>
+    </button>
+
+    <nav class="nav-tabs" id="navTabs">
+      <span class="nav-indicator" id="navIndicator"></span>
+      <button class="nav-tab active" data-tab="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/></svg>
+        Home
+      </button>
+      <button class="nav-tab" data-tab="about">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.2"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/></svg>
+        About
+      </button>
+      <button class="nav-tab" data-tab="stack">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 3 9l9 5 9-5-9-5Z"/><path d="M3 14l9 5 9-5"/></svg>
+        Stack
+      </button>
+      <button class="nav-tab" data-tab="work">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="11" rx="2"/><path d="M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        Work
+      </button>
+      <button class="nav-tab" data-tab="experience">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>
+        Experience
+      </button>
+      <button class="nav-tab" data-tab="contact">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+        Contact
+      </button>
+    </nav>
+
+    <div class="nav-right">
+      <button class="profile-btn" id="profileBtn" aria-haspopup="true" aria-expanded="false" title="View contact card">AK</button>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="nav-tabs-mobile" id="navTabsMobile">
+    <button class="nav-tab-mobile active" data-tab="home">Home</button>
+    <button class="nav-tab-mobile" data-tab="about">About</button>
+    <button class="nav-tab-mobile" data-tab="stack">Stack</button>
+    <button class="nav-tab-mobile" data-tab="work">Work</button>
+    <button class="nav-tab-mobile" data-tab="experience">Experience</button>
+    <button class="nav-tab-mobile" data-tab="contact">Contact</button>
+  </div>
+</header>
+
+<div class="profile-backdrop" id="profileBackdrop"></div>
+<div class="profile-card" id="profileCard">
+  <button class="profile-card-close" id="profileClose" aria-label="Close">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+  </button>
+  <div class="profile-avatar">AK</div>
+  <div class="profile-name">Arun Kumar P</div>
+  <div class="profile-role">SOFTWARE DEVELOPER</div>
+
+  <a class="profile-row" href="tel:+919787060482">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h3l1.5 4-2 1.5a12 12 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2C10.5 20 4 13.5 4 6a2 2 0 0 1 2-2Z"/></svg>
+    9787060482
+  </a>
+  <a class="profile-row" href="mailto:arunp020802@gmail.com">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+    arunp020802@gmail.com
+  </a>
+  <a class="profile-row" href="https://linkedin.com/in/arun-kumar-p-a5baa8235" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 10v7M7 7v.01M11 17v-4.5c0-1.4 1-2.5 2.3-2.5 1.4 0 2.2 1 2.2 2.6V17"/></svg>
+    linkedin.com/in/arun-kumar-p-a5baa8235
+  </a>
+  <div class="profile-row">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-7.2 7-12a7 7 0 1 0-14 0c0 4.8 7 12 7 12Z"/><circle cx="12" cy="9" r="2.3"/></svg>
+    Perungolathur, Tiruvannamalai, Tamil Nadu, 606708
+  </div>
+</div>
+
+<main>
+
+  <section class="panel active" id="panel-home">
+    <div class="container hero">
+      <div class="hero-intro">
+        <p class="eyebrow">// SOFTWARE DEVELOPER</p>
+        <h1>Arun Kumar builds the systems running <span class="accent">behind</span> the business.</h1>
+        <p class="lede">I design and build business applications on the Zoho platform — Creator, Books, Inventory, CRM, and Forms — and extend them with custom extensions, widgets, templates, and real-time dashboards in HTML, CSS, JavaScript, and React.</p>
+        <div class="hero-cta">
+          <button class="btn btn-primary go-tab" data-tab="work">See the systems →</button>
+          <button class="btn btn-ghost go-tab" data-tab="contact">Get in touch</button>
+        </div>
+      </div>
+
+      <div class="pipeline-wrap">
+        <p class="pipeline-caption">// the same shape, shipped five times over</p>
+        <div class="pipeline">
+          <div class="pulse"></div>
+          <div class="pipe-node">
+            <div class="pipe-dot"></div>
+            <div><div class="pipe-label">CAPTURE</div><div class="pipe-desc">Orders, claims, stock — pulled out of forms and spreadsheets</div></div>
+          </div>
+          <div class="pipe-node">
+            <div class="pipe-dot"></div>
+            <div><div class="pipe-label">AUTOMATE</div><div class="pipe-desc">Workflow logic built in Zoho Creator</div></div>
+          </div>
+          <div class="pipe-node">
+            <div class="pipe-dot"></div>
+            <div><div class="pipe-label">SYNC</div><div class="pipe-desc">Books, Inventory, and CRM kept in step</div></div>
+          </div>
+          <div class="pipe-node">
+            <div class="pipe-dot"></div>
+            <div><div class="pipe-label">VISUALIZE</div><div class="pipe-desc">A live dashboard the business checks every morning</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-about">
+    <div class="container" style="padding-top:64px;padding-bottom:72px;">
+      <p class="eyebrow">// ABOUT</p>
+      <div class="about-grid">
+        <div>
+          <p>I'm a software developer at Agaramsoft Technologies, where I build business applications on top of the Zoho ecosystem. Most of my work follows the same shape: pull order, inventory, or claims data out of spreadsheets and inboxes, automate the logic in Zoho Creator, keep Books, Inventory, and CRM in sync, and surface it all on a dashboard the business actually opens every day.</p>
+          <p style="margin-top:18px;">I also build the pieces Zoho doesn't ship out of the box — custom extensions, widgets, templates, and front-end interfaces in HTML, CSS, JavaScript, and React — whenever a workflow needs something more tailored than the platform alone provides.</p>
+        </div>
+        <div class="deploy-log">
+          <div class="deploy-log-title">DEPLOYED — LIVE SYSTEMS</div>
+          <div class="deploy-row"><span class="deploy-dot"></span> Manufacturing &nbsp;·&nbsp; <span class="country">UAE</span></div>
+          <div class="deploy-row"><span class="deploy-dot"></span> Labeling &nbsp;·&nbsp; <span class="country">Ireland</span></div>
+          <div class="deploy-row"><span class="deploy-dot"></span> Project Hub &nbsp;·&nbsp; <span class="country">Estonia</span></div>
+          <div class="deploy-row"><span class="deploy-dot"></span> Order Mgmt &nbsp;·&nbsp; <span class="country">Cyprus</span></div>
+          <div class="deploy-row"><span class="deploy-dot"></span> Claims &nbsp;·&nbsp; <span class="country">Australia</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-stack">
+    <div class="container" style="padding-top:64px;padding-bottom:72px;">
+      <p class="eyebrow">// STACK</p>
+      <div class="stack-grid">
+        <div class="stack-card">
+          <h3>Zoho Ecosystem</h3>
+          <div class="stack-sub">where the business logic lives</div>
+          <div class="chip-row">
+            <span class="chip">Creator</span><span class="chip">Books</span><span class="chip">Inventory</span><span class="chip">CRM</span><span class="chip">Forms</span>
+          </div>
+        </div>
+        <div class="stack-card">
+          <h3>Frontend &amp; Integration</h3>
+          <div class="stack-sub">where the custom pieces get built</div>
+          <div class="chip-row">
+            <span class="chip">HTML</span><span class="chip">CSS</span><span class="chip">JavaScript</span><span class="chip">React</span>
+          </div>
+        </div>
+        <div class="stack-card">
+          <h3>Also Worked With</h3>
+          <div class="stack-sub">picked up for specific systems</div>
+          <div class="chip-row">
+            <span class="chip">PHP</span><span class="chip">ZPL</span><span class="chip">Dropbox API</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-work">
+    <div class="container" style="padding-top:64px;padding-bottom:72px;">
+      <div class="panel-head"><h2>Systems shipped</h2></div>
+      <div class="project-grid">
+        <div class="project-card">
+          <div class="project-status"><span class="deploy-dot"></span> LIVE — UAE</div>
+          <div class="project-client">ELTECH Switchgear FZC</div>
+          <h3>Manufacturing Application</h3>
+          <p>End-to-end manufacturing system covering the full cycle from sales order to delivery, and purchase order to purchase receipt. Automates production planning and inventory tracking, with financials handled through Zoho Books.</p>
+          <div class="tech-row"><span class="tech-tag">Zoho Creator</span><span class="tech-tag">Zoho Books</span></div>
+        </div>
+        <div class="project-card">
+          <div class="project-status"><span class="deploy-dot"></span> LIVE — Ireland</div>
+          <div class="project-client">Flaircraft Jewellery</div>
+          <h3>Label Generation System</h3>
+          <p>An automated labeling system wired into Zoho Inventory, producing barcode and QR labels straight from live inventory data. Replaced manual label creation with a one-click, ZPL-driven print process, cutting errors on the production floor.</p>
+          <div class="tech-row"><span class="tech-tag">Zoho Inventory</span><span class="tech-tag">JavaScript</span><span class="tech-tag">PHP</span><span class="tech-tag">ZPL</span></div>
+        </div>
+        <div class="project-card">
+          <div class="project-status"><span class="deploy-dot"></span> LIVE — Estonia</div>
+          <div class="project-client">Finmetalock — Shipbuilding &amp; Repair</div>
+          <h3>Project Hub Application</h3>
+          <p>A central hub bringing Zoho Books, Creator, CRM, and Inventory into one dashboard, so project workflows, financials, and documents — synced through Dropbox — stay in step in real time across many concurrent projects.</p>
+          <div class="tech-row"><span class="tech-tag">Zoho Books</span><span class="tech-tag">Zoho Creator</span><span class="tech-tag">Zoho CRM</span><span class="tech-tag">Zoho Inventory</span></div>
+        </div>
+        <div class="project-card">
+          <div class="project-status"><span class="deploy-dot"></span> LIVE — Cyprus</div>
+          <div class="project-client">Dynalen — Medical Supplies</div>
+          <h3>Order Management System</h3>
+          <p>A customer-facing order platform built in React, covering order entry, tracking, and live inventory visibility end to end. Connected to Zoho Creator and Inventory for stock sync, plus a point-of-sale module so in-store and online sales draw from the same stock.</p>
+          <div class="tech-row"><span class="tech-tag">React</span><span class="tech-tag">Zoho Creator</span><span class="tech-tag">Zoho Inventory</span></div>
+        </div>
+        <div class="project-card">
+          <div class="project-status"><span class="deploy-dot"></span> LIVE — Australia</div>
+          <div class="project-client">Medielves — Healthcare</div>
+          <h3>Claims Management Platform</h3>
+          <p>A claims management portal handling the full claim lifecycle from submission to invoice payment, with built-in dashboards, doctor onboarding, and a dedicated portal for tracking progress end to end.</p>
+          <div class="tech-row"><span class="tech-tag">Zoho Creator</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-experience">
+    <div class="container" style="padding-top:64px;padding-bottom:72px;">
+      <p class="eyebrow">// EXPERIENCE</p>
+      <div class="exp-card">
+        <div class="exp-when">AUG 2025 — PRESENT</div>
+        <div class="exp-body">
+          <h3>Software Developer</h3>
+          <div class="exp-co">Agaramsoft Technologies</div>
+          <p>Building and maintaining business applications on the Zoho platform for clients across manufacturing, retail, shipbuilding, and healthcare — from Creator-based workflow automation to custom React interfaces and real-time dashboards.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel contact" id="panel-contact">
+    <div class="container" style="padding-top:64px;padding-bottom:80px;">
+      <p class="eyebrow">// CONTACT</p>
+      <h2>Have a system that needs connecting?</h2>
+      <p class="lede">I'm open to new roles and projects involving Zoho development, business process automation, or front-end work. Reach out and let's talk about what you're building.</p>
+      <div class="contact-links">
+        <a class="contact-link" href="mailto:arunp020802@gmail.com">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+          arunp020802@gmail.com
+        </a>
+        <a class="contact-link" href="tel:+919787060482">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h3l1.5 4-2 1.5a12 12 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2C10.5 20 4 13.5 4 6a2 2 0 0 1 2-2Z"/></svg>
+          9787060482
+        </a>
+        <a class="contact-link" href="https://linkedin.com/in/arun-kumar-p-a5baa8235" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 10v7M7 7v.01M11 17v-4.5c0-1.4 1-2.5 2.3-2.5 1.4 0 2.2 1 2.2 2.6V17"/></svg>
+          linkedin.com/in/arun-kumar-p-a5baa8235
+        </a>
+        <div class="contact-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-7.2 7-12a7 7 0 1 0-14 0c0 4.8 7 12 7 12Z"/><circle cx="12" cy="9" r="2.3"/></svg>
+          Perungolathur, Tiruvannamalai, TN
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="footer-row">
+    <span>Arun Kumar — Software Developer</span>
+    <span>Perungolathur, Tamil Nadu · Building for clients worldwide</span>
+  </div>
+</footer>
+
+<script>
+  // ---------- loader ----------
+  document.addEventListener('DOMContentLoaded', function(){
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var delay = reduce ? 0 : 1000;
+    setTimeout(function(){
+      document.body.classList.add('loaded');
+      setTimeout(function(){
+        var l = document.getElementById('loader');
+        if(l){ l.style.display = 'none'; }
+      }, 550);
+    }, delay);
+  });
+
+  // ---------- tabs ----------
+  var panels = document.querySelectorAll('.panel');
+  var desktopTabs = document.querySelectorAll('.nav-tab');
+  var mobileTabs = document.querySelectorAll('.nav-tab-mobile');
+  var goTabBtns = document.querySelectorAll('.go-tab');
+  var brandBtn = document.querySelector('.brand');
+  var navTabsEl = document.getElementById('navTabs');
+  var indicator = document.getElementById('navIndicator');
+
+  function moveIndicator(tabEl){
+    if(!tabEl) return;
+    indicator.style.width = tabEl.offsetWidth + 'px';
+    indicator.style.left = tabEl.offsetLeft + 'px';
+  }
+
+  function switchTab(id){
+    panels.forEach(function(p){ p.classList.toggle('active', p.id === 'panel-' + id); });
+    desktopTabs.forEach(function(t){ t.classList.toggle('active', t.dataset.tab === id); });
+    mobileTabs.forEach(function(t){ t.classList.toggle('active', t.dataset.tab === id); });
+    var activeTab = document.querySelector('.nav-tab[data-tab="' + id + '"]');
+    moveIndicator(activeTab);
+    window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' });
+    closeMobileNav();
+  }
+  function reduceMotion(){ return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+
+  desktopTabs.forEach(function(t){ t.addEventListener('click', function(){ switchTab(t.dataset.tab); }); });
+  mobileTabs.forEach(function(t){ t.addEventListener('click', function(){ switchTab(t.dataset.tab); }); });
+  goTabBtns.forEach(function(b){ b.addEventListener('click', function(){ switchTab(b.dataset.tab); }); });
+  brandBtn.addEventListener('click', function(){ switchTab('home'); });
+
+  window.addEventListener('load', function(){
+    moveIndicator(document.querySelector('.nav-tab.active'));
+  });
+  window.addEventListener('resize', function(){
+    moveIndicator(document.querySelector('.nav-tab.active'));
+  });
+
+  // ---------- mobile nav toggle ----------
+  var navToggle = document.getElementById('navToggle');
+  var navTabsMobile = document.getElementById('navTabsMobile');
+  navToggle.addEventListener('click', function(){
+    var open = navTabsMobile.classList.toggle('open');
+    navToggle.setAttribute('aria-expanded', open);
+  });
+  function closeMobileNav(){
+    navTabsMobile.classList.remove('open');
+    navToggle.setAttribute('aria-expanded', false);
+  }
+
+  // ---------- profile card ----------
+  var profileBtn = document.getElementById('profileBtn');
+  var profileCard = document.getElementById('profileCard');
+  var profileBackdrop = document.getElementById('profileBackdrop');
+  var profileClose = document.getElementById('profileClose');
+
+  function openProfile(){
+    profileCard.classList.add('open');
+    profileBackdrop.classList.add('open');
+    profileBtn.setAttribute('aria-expanded', true);
+  }
+  function closeProfile(){
+    profileCard.classList.remove('open');
+    profileBackdrop.classList.remove('open');
+    profileBtn.setAttribute('aria-expanded', false);
+  }
+  profileBtn.addEventListener('click', function(){
+    profileCard.classList.contains('open') ? closeProfile() : openProfile();
+  });
+  profileClose.addEventListener('click', closeProfile);
+  profileBackdrop.addEventListener('click', closeProfile);
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape') closeProfile();
+  });
+</script>
+
+</body>
+</html>
